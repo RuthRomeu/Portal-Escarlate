@@ -285,6 +285,9 @@ services:
       HTTP_HOST: 0.0.0.0
       HTTP_PORT: "3009"
       AUTH_SERVICE_URL: http://dart_auth:3001
+      # APP_URL define a base dos links gerados nos e-mails de recuperacao.
+      # Aponta para o gateway Dart (3100) para que o link seja processado
+      # pelo Password Recovery Dart, nao pelo Node.js.
       APP_URL: ${APP_URL:-http://localhost:5173}
       PASSWORD_RECOVERY_TOKEN_SECRET: ${PASSWORD_RECOVERY_TOKEN_SECRET:-change-this-recovery-secret}
       PASSWORD_RECOVERY_EVENTS_ENABLED: "true"
@@ -307,6 +310,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:3100/api/google/callback}
+      # APP_URL deve bater com o origin dos links gerados pelo Registration e Recovery.
       APP_URL: ${APP_URL:-http://localhost:5173}
       REGISTRATION_SERVICE_URL: http://dart_registration:3003
       PASSWORD_RECOVERY_SERVICE_URL: http://dart_password_recovery:3009
@@ -333,8 +337,10 @@ services:
       NODE_ENV: production
       FRONTEND_HOST: "0.0.0.0"
       FRONTEND_PORT: "5173"
-      # Aponta para o gateway Node.js para o frontend web
+      # Proxy das rotas /api/* para o gateway Node.js
       VITE_API_URL: http://node_gateway:3000
+      # Proxy das rotas de auth Dart (/api/auth/*) para o gateway Dart
+      DART_GATEWAY_URL: http://dart_gateway:3100
     ports:
       - "5173:5173"
     depends_on:

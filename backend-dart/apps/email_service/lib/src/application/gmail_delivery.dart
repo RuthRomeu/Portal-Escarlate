@@ -15,11 +15,17 @@ abstract interface class EmailDelivery {
 }
 
 class GmailDelivery implements EmailDelivery {
-  GmailDelivery(this.connections, this.oauth, this.client,
-      {Uri? endpoint, this.senderName = 'Portal Escarlate'})
-      : _endpoint = endpoint ??
-            Uri.parse(
-                'https://gmail.googleapis.com/gmail/v1/users/me/messages/send');
+  GmailDelivery(
+    this.connections,
+    this.oauth,
+    this.client, {
+    Uri? endpoint,
+    this.senderName = 'Portal Escarlate',
+  }) : _endpoint =
+           endpoint ??
+           Uri.parse(
+             'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+           );
 
   final EmailConnectionRepository connections;
   final GoogleOAuth oauth;
@@ -68,12 +74,14 @@ class GmailDelivery implements EmailDelivery {
     );
     final raw = base64Url.encode(utf8.encode(mime)).replaceAll('=', '');
     final response = await client
-        .post(_endpoint,
-            headers: {
-              'authorization': 'Bearer ' + access,
-              'content-type': 'application/json',
-            },
-            body: jsonEncode({'raw': raw}))
+        .post(
+          _endpoint,
+          headers: {
+            'authorization': 'Bearer ' + access,
+            'content-type': 'application/json',
+          },
+          body: jsonEncode({'raw': raw}),
+        )
         .timeout(const Duration(seconds: 20));
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw StateError('Gmail HTTP ' + response.statusCode.toString());
@@ -95,8 +103,9 @@ String buildMime({
   final heading = kind == 'verification'
       ? 'Confirme seu e-mail'
       : 'Redefina sua senha';
-  final text = heading +
-      '\n\nEste link expira em 5 minutos:\n' +
+  final text =
+      heading +
+      '\n\nEste link expira em 24 horas:\n' +
       actionUrl +
       '\n\nSe nao solicitou, ignore esta mensagem.';
   final safeUrl = actionUrl
@@ -105,15 +114,30 @@ String buildMime({
       .replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;')
       .replaceAll("'", '&#39;');
-  final html = '<html><body style="font-family:Arial,sans-serif">' +
-      '<h1>' + heading + '</h1>' +
-      '<p>Este link expira em 5 minutos.</p>' +
-      '<p><a href="' + safeUrl + '">' + heading + '</a></p>' +
+  final html =
+      '<html><body style="font-family:Arial,sans-serif">' +
+      '<h1>' +
+      heading +
+      '</h1>' +
+      '<p>Este link expira em 24 horas.</p>' +
+      '<p><a href="' +
+      safeUrl +
+      '" style="font-size:16px;padding:12px 24px;background:#E7C566;color:#2C1106;text-decoration:none;border-radius:8px;display:inline-block">' +
+      heading +
+      '</a></p>' +
+      '<p>Ou copie e cole este link no navegador:</p>' +
+      '<p style="word-break:break-all">' +
+      safeUrl +
+      '</p>' +
       '<p>Se nao solicitou, ignore esta mensagem.</p>' +
       '</body></html>';
   final boundary = 'portal-' + eventId;
-  final senderHeader = '=?UTF-8?B?' +
-      base64.encode(utf8.encode(senderName)) + '?= <' + sender + '>';
+  final senderHeader =
+      '=?UTF-8?B?' +
+      base64.encode(utf8.encode(senderName)) +
+      '?= <' +
+      sender +
+      '>';
   final encodedSubject =
       '=?UTF-8?B?' + base64.encode(utf8.encode(subject)) + '?=';
 

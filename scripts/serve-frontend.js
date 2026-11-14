@@ -86,8 +86,31 @@ const host = process.env.FRONTEND_HOST ?? '0.0.0.0'
 const port = getFrontendPort()
 const gatewayUrl = getGatewayUrl()
 
+// Rotas que devem ser roteadas para o gateway Dart em vez do Node.js.
+// O Registration e Password Recovery estão implementados em Dart no stack híbrido.
+const dartGatewayUrl = (process.env.DART_GATEWAY_URL ?? '').replace(/\/+$/g, '')
+const dartRoutes = new Set([
+  '/api/auth/verify-email',
+  '/api/auth/register',
+  '/api/auth/register/request',
+  '/api/auth/password/forgot',
+  '/api/auth/password/reset',
+  '/api/auth/login',
+  '/api/auth/logout',
+  '/api/auth/me',
+])
+
+function pickGateway(pathname) {
+  if (dartGatewayUrl && dartRoutes.has(pathname)) {
+    return dartGatewayUrl
+  }
+  return gatewayUrl
+}
+
 async function proxyApi(request, response) {
-  const target = new URL(request.url ?? '/', gatewayUrl)
+  const url = new URL(request.url ?? '/', 'http://localhost')
+  const gateway = pickGateway(url.pathname)
+  const target = new URL(request.url ?? '/', gateway)
   const headers = { ...request.headers }
 
   delete headers.host
