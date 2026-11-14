@@ -68,10 +68,12 @@ class EmailEventHandler {
       final endpoint = isRegistration
           ? '/internal/registration/email-requests/'
           : '/internal/password-recovery/email-requests/';
-      final response = await client.get(
-        service.resolve(endpoint + requestId),
-        headers: {'x-internal-token': internalToken},
-      ).timeout(const Duration(seconds: 10));
+      final response = await client
+          .get(
+            service.resolve(endpoint + requestId),
+            headers: {'x-internal-token': internalToken},
+          )
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode != 200) {
         throw StateError('Solicitação de e-mail indisponível');
       }

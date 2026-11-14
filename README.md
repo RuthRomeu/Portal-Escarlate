@@ -290,3 +290,7 @@ Exemplos de tipos usados:
 - `fix:` correção de bug
 - `docs:` atualização de documentação
 - `chore:` tarefas de manutenção
+
+## 🎥 Vídeo de apresentação
+
+https://www.youtube.com/watch?v=kzx-e7WLUHk
